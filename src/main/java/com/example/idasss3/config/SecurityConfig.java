@@ -48,18 +48,22 @@ public class SecurityConfig {
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter() {
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+        // Indica a Spring Security que los permisos se obtienen desde nuestro claim personalizado.
         converter.setJwtGrantedAuthoritiesConverter(this::extractAuthoritiesFromConsultaRole);
         return converter;
     }
 
     private Collection<GrantedAuthority> extractAuthoritiesFromConsultaRole(Jwt jwt) {
+        // Lee el claim creado en Azure AD B2C, por ejemplo: extension_consultaRole=profesor.
         Object claim = jwt.getClaim(CONSULTA_ROLE_CLAIM);
 
         if (claim instanceof String role && !role.isBlank()) {
+            // Convierte "profesor" en "ROLE_profesor" para poder usar hasRole("profesor").
             return List.of(new SimpleGrantedAuthority("ROLE_" + role.trim().toLowerCase()));
         }
 
         if (claim instanceof Collection<?> roles) {
+            // Soporta el caso en que Azure envie varios roles dentro del mismo claim.
             return roles.stream()
                 .filter(String.class::isInstance)
                 .map(String.class::cast)
@@ -68,6 +72,7 @@ public class SecurityConfig {
                 .collect(Collectors.toList());
         }
 
+        // Si el token no trae el claim, el usuario queda autenticado pero sin rol de aplicacion.
         return List.of();
     }
 }

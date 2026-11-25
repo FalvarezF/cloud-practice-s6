@@ -2,7 +2,9 @@
 
 En esta guía explico por qué el autorizador JWT de API Gateway no acepta los tokens de Azure AD B2C a la primera, qué ajuste hago en el flujo de usuario para resolverlo y cómo comprobar que funciona. Uso marcadores en lugar de valores reales: cada uno de ustedes debe reemplazarlos con los datos de su propio tenant.
 
-## Marcadores que uso
+## Marcadores que uso 
+
+
 
 - `<tenant>`: el nombre de tu tenant B2C, por ejemplo el que aparece antes de `.onmicrosoft.com`.
 - `<tenant-id>`: el Id. de directorio (inquilino). Está en *Registros de aplicaciones → tu app → Información general*.
